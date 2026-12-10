@@ -84,8 +84,8 @@ Options:
   --help            Show this help
 
 Numeric flags are validated before any network call: --min-usd takes 0 or more,
-and --limit and --wallets take whole numbers above 0. Anything else exits with an
-error rather than falling back to a default.
+and --pools, --limit and --wallets take whole numbers above 0. Anything else exits
+with an error rather than falling back to a default.
 
 With --watch, --json prints each initial trade as one JSON line (oldest first,
 the same shape as the later ones), then every new trade as it arrives, so a
