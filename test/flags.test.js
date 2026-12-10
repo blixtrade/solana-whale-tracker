@@ -60,3 +60,14 @@ test("--min-usd 0 is accepted and does not fall back to the default", () => {
   assert.doesNotMatch(stderr, /must be a number of 0 or more/);
   assert.doesNotMatch(stdout, /No trades of \$1,000/);
 });
+test("--pools rejects zero, negative, fractional and non-numeric values", () => {
+  // Validation runs before findPools / trendingPools, so a bad --pools must
+  // never fall back to the default pool count.
+  for (const target of [[MINT], ["--trending"]]) {
+    for (const value of ["abc", "0", "-5", "2.7"]) {
+      const { status, stderr } = run([...target, "--pools", value]);
+      assert.equal(status, 1, `${target[0]} --pools ${value} should exit 1`);
+      assert.match(stderr, new RegExp(`--pools must be a whole number above 0 \\(got "${value.replace(".", "\\.")}"\\)`), `${target[0]} --pools ${value}`);
+    }
+  }
+});

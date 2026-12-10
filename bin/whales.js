@@ -40,8 +40,8 @@ Options:
   --help            Show this help
 
 Numeric flags are validated before any network call: --min-usd takes 0 or more,
-and --limit and --wallets take whole numbers above 0. Anything else exits with an
-error rather than falling back to a default.
+and --pools, --limit and --wallets take whole numbers above 0. Anything else exits
+with an error rather than falling back to a default.
 
 Each pool returns its 300 most recent matching trades from the last 24 hours,
 so on a busy token raise --min-usd to see further back.
@@ -57,14 +57,15 @@ main(async () => {
   const limit = positiveInt("limit", args.limit, 20);
   const walletCount = positiveInt("wallets", args.wallets, 5);
   const watch = watchSeconds(args.watch);
+  const poolCount = Math.min(mint ? 5 : 10, positiveInt("pools", args.pools, mint ? 3 : 5));
 
   let pools, title, single = null;
   if (mint) {
-    single = await findPools(mint, Math.max(1, Math.min(5, Number(args.pools) || 3)));
+    single = await findPools(mint, poolCount);
     pools = single.pools;
     title = `${single.name} (${single.symbol})`;
   } else {
-    pools = await trendingPools(Math.max(1, Math.min(10, Number(args.pools) || 5)));
+    pools = await trendingPools(poolCount);
     title = `Trending pools: ${pools.map((p) => p.symbol).join(", ")}`;
   }
 
