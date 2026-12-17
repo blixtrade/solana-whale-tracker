@@ -71,3 +71,14 @@ test("--pools rejects zero, negative, fractional and non-numeric values", () => 
     }
   }
 });
+
+test("unknown flags fail fast and name the bad flag", () => {
+  for (const [args, flag] of [
+    [[MINT, "--pool", "5"], "--pool"],
+    [["--trending", "--min-usdd", "500"], "--min-usdd"],
+  ]) {
+    const { status, stderr } = run(args);
+    assert.equal(status, 1, `${flag} should exit 1`);
+    assert.match(stderr, new RegExp(`unknown option ${flag} \\(see --help\\)`), flag);
+  }
+});
