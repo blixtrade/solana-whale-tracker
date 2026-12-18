@@ -49,6 +49,10 @@ so on a busy token raise --min-usd to see further back.
 
 main(async () => {
   const args = parseArgs(process.argv.slice(2), { booleans: ["trending", "json", "help", "version"] });
+  const known = new Set(["min-usd", "limit", "wallets", "pools", "trending", "watch", "json", "help", "version"]);
+  for (const key of Object.keys(args)) {
+    if (key !== "_" && !known.has(key)) throw new Error(`unknown option --${key} (see --help)`);
+  }
   const mint = args._[0];
   if (args.help || (!mint && !args.trending && !args.version)) { console.log(HELP); process.exit(args.help || args.version ? 0 : 1); }
   if (args.version) { console.log(`solana-whale-tracker ${pkg.version}`); return; }
