@@ -201,6 +201,16 @@ Want all of this in one place, live, with AI on every coin? **[Open BLIX](https:
 
 This is research software, not financial advice. Memecoins are extremely volatile and most go to zero. Never trade more than you can afford to lose. The data comes from free third-party APIs that can be wrong, late or unavailable.
 
+## Programmatic usage
+
+```js
+import { trendingPools, loadTrades, summarize } from "solana-whale-tracker";
+
+const pools = await trendingPools(5);
+const trades = await loadTrades(pools, 10000);
+console.log(summarize(trades));
+```
+
 ## License
 
 [MIT](LICENSE)
