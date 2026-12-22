@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { age, c, compact, footer, isAddress, main, pad, parseArgs, short, sleep, table, usd } from "../lib/core.js";
-import { findPools, loadTrades, summarize, trendingPools, watchSeconds } from "../lib/whales.js";
+import { findPools, loadTrades, summarize, toCsv, trendingPools, watchSeconds } from "../lib/whales.js";
 import pkg from "../package.json" with { type: "json" };
 
 /**
@@ -34,8 +34,10 @@ Options:
   --pools <n>       Pools to read: the token's deepest (default 3, max 5), or trending pools (default 5, max 10)
   --limit <n>       Trades to list (default 20)
   --wallets <n>     Wallets in each leaderboard (default 5)
+  --side <buy|sell> Filter trades to only buys or only sells
   --watch <sec>     Keep running and print new whale trades (default 30, minimum 20)
   --json            Print trades and summary as JSON (with --watch: one trade per line)
+  --csv             Print trades as RFC 4180 CSV
   --version         Show the version
   --help            Show this help
 
@@ -48,8 +50,8 @@ so on a busy token raise --min-usd to see further back.
 `;
 
 main(async () => {
-  const args = parseArgs(process.argv.slice(2), { booleans: ["trending", "json", "help", "version"] });
-  const known = new Set(["min-usd", "limit", "wallets", "pools", "trending", "watch", "json", "help", "version"]);
+  const args = parseArgs(process.argv.slice(2), { booleans: ["trending", "json", "csv", "help", "version"] });
+  const known = new Set(["min-usd", "limit", "wallets", "pools", "side", "trending", "watch", "json", "csv", "help", "version"]);
   for (const key of Object.keys(args)) {
     if (key !== "_" && !known.has(key)) throw new Error(`unknown option --${key} (see --help)`);
   }
@@ -62,6 +64,10 @@ main(async () => {
   const walletCount = positiveInt("wallets", args.wallets, 5);
   const watch = watchSeconds(args.watch);
   const poolCount = Math.min(mint ? 5 : 10, positiveInt("pools", args.pools, mint ? 3 : 5));
+  const sideFilter = args.side === undefined ? null : String(args.side).toLowerCase();
+  if (sideFilter !== null && sideFilter !== "buy" && sideFilter !== "sell") {
+    throw new Error(`--side must be "buy" or "sell" (got "${args.side}").`);
+  }
 
   let pools, title, single = null;
   if (mint) {
@@ -79,9 +85,11 @@ main(async () => {
     return `${pad(age(Date.now() - t.time) + " ago", 9, true)}  ${side}  ${pad(size, 9, true)}  ${pad(compact(t.tokens), 9, true)} ${pad(t.symbol || single?.symbol || "", 10)}  ${pad(short(t.wallet, 5), 12)}  ${c.dim("solscan.io/tx/" + t.signature)}`;
   };
 
-  const trades = await loadTrades(pools, minUsd, mint);
+  const rawTrades = await loadTrades(pools, minUsd, mint);
+  const trades = sideFilter ? rawTrades.filter((t) => t.side === sideFilter) : rawTrades;
   const summary = summarize(trades);
   if (args.json && !watch) { console.log(JSON.stringify({ token: single, pools, minUsd, summary, trades }, null, 2)); return; }
+  if (args.csv && !watch) { console.log(toCsv(trades, single?.symbol)); return; }
 
   if (!args.json) {
     console.log(`\n${c.bold(title)}${mint ? "  " + c.dim(mint) : ""}`);
@@ -121,7 +129,7 @@ main(async () => {
   for (;;) {
     await sleep(watch * 1000);
     try {
-      const fresh = (await loadTrades(pools, minUsd, mint)).filter((t) => !seen.has(t.id)).reverse();
+      const fresh = (await loadTrades(pools, minUsd, mint)).filter((t) => (!sideFilter || t.side === sideFilter) && !seen.has(t.id)).reverse();
       for (const t of fresh) { seen.add(t.id); console.log(args.json ? JSON.stringify(t) : line(t)); }
     } catch (err) {
       if (!args.json) console.error(c.dim(`[refresh failed] ${err.message}`));

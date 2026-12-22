@@ -82,8 +82,10 @@ Options:
   --pools <n>       Pools to read: the token's deepest (default 3, max 5), or trending pools (default 5, max 10)
   --limit <n>       Trades to list (default 20)
   --wallets <n>     Wallets in each leaderboard (default 5)
+  --side <buy|sell> Filter trades to only buys or only sells
   --watch <sec>     Keep running and print new whale trades (default 30, minimum 20)
   --json            Print trades and summary as JSON (with --watch: one trade per line)
+  --csv             Print trades as RFC 4180 CSV
   --version         Show the version
   --help            Show this help
 
@@ -188,6 +190,9 @@ Pull requests are welcome, and first-timers are too. Pick an issue labelled [goo
 | [solana-bubble-map](https://github.com/blixtrade/solana-bubble-map) | Holder bubble map for any Solana or pump.fun token. |
 | [pump-fun-tracker](https://github.com/blixtrade/pump-fun-tracker) | Every new pump.fun launch on Solana, live in your terminal, the moment it is created. |
 | [solana-rug-checker](https://github.com/blixtrade/solana-rug-checker) | Rug pull scanner for Solana and pump.fun tokens. |
+| [bnb-rug-checker](https://github.com/blixtrade/bnb-rug-checker) | Rug pull & honeypot scanner for BNB Smart Chain (BSC / BEP-20) and Four.meme. |
+| [robinhood-rug-checker](https://github.com/blixtrade/robinhood-rug-checker) | Rug pull & bytecode scanner for Robinhood Chain (Mainnet 4663 & Testnet 46630). |
+| [multichain-rug-checker](https://github.com/blixtrade/multichain-rug-checker) | Universal 15+ chain rug scanner (ETH, BNB, Base, Arbitrum, Robinhood, Solana, Sui, TON). |
 | [solana-memecoin-screener](https://github.com/blixtrade/solana-memecoin-screener) | Screen trending, new and boosted Solana memecoins from the terminal. |
 | [solana-wallet-tracker](https://github.com/blixtrade/solana-wallet-tracker) | Follow any Solana wallets and see every memecoin buy and sell they make: token, size in SOL and USD, and a Solscan link. |
 | [solana-pnl-tracker](https://github.com/blixtrade/solana-pnl-tracker) | Profit and loss for any Solana wallet's memecoin trades, worked out from its on-chain transactions. |

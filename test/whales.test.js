@@ -62,3 +62,12 @@ test("trending pools rejects an empty GeckoTerminal response", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("toCsv formats trades as RFC 4180 CSV", async () => {
+  const { toCsv } = await import("../lib/whales.js");
+  const csv = toCsv([{ time: 1795611476000, side: "buy", usd: 8419.77, tokens: 1000, symbol: 'MEME, "1"', wallet: "W1", signature: "sig1", pool: "P1" }]);
+  const lines = csv.split("\n");
+  assert.equal(lines.length, 2);
+  assert.equal(lines[0], "timeIso,side,usd,tokens,symbol,wallet,signature,pool");
+  assert.ok(lines[1].includes('"MEME, ""1"""'));
+});
