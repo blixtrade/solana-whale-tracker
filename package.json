@@ -1,6 +1,6 @@
 {
   "name": "solana-whale-tracker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Solana whale tracker for the terminal: big buys and sells on any token, net flow, and the wallets buying or dumping the most.",
   "type": "module",
   "bin": {
