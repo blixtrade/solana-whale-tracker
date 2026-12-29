@@ -88,3 +88,32 @@ test("--watch --json prints the initial trades as JSON lines, oldest first", asy
     "the initial batch must be oldest first"
   );
 });
+
+test("--watch --json reports refresh failures only on stderr", async () => {
+  const { stdout, stderr } = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ["--import", MOCK, CLI, MINT, "--watch", "20", "--json"], {
+      env: { ...process.env, MOCK_REFRESH_FAILURE: "true" },
+    });
+    let stdout = "", stderr = "";
+    let timedOut = false;
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+      if (stderr.includes("[refresh failed] fixture refresh failure\n")) child.kill();
+    });
+    const timer = setTimeout(() => { timedOut = true; child.kill(); }, 10000);
+    child.on("error", (err) => { clearTimeout(timer); reject(err); });
+    child.on("close", () => {
+      clearTimeout(timer);
+      if (timedOut) reject(new Error(`missing refresh diagnostic; stderr: ${stderr}`));
+      else resolve({ stdout, stderr });
+    });
+  });
+  assert.match(stderr, /\[refresh failed\] fixture refresh failure/);
+  assert.equal(stderr.includes("\x1b"), false, "JSON diagnostics must not contain ANSI color codes");
+  const trades = stdout.trim().split("\n").map((line) => JSON.parse(line));
+  assert.equal(trades.length, 2);
+  assert.deepEqual(trades.map((trade) => trade.id), ["t1", "t2"]);
+});
