@@ -58,6 +58,7 @@ main(async () => {
   const mint = args._[0];
   if (args.help || (!mint && !args.trending && !args.version)) { console.log(HELP); process.exit(args.help || args.version ? 0 : 1); }
   if (args.version) { console.log(`solana-whale-tracker ${pkg.version}`); return; }
+  if (mint && args.trending) throw new Error("Pass either a token mint or --trending, not both.");
   if (mint && !isAddress(mint)) throw new Error(`"${mint}" is not a Solana address.`);
   const minUsd = nonNegativeNumber("min-usd", args["min-usd"], 1000);
   const limit = positiveInt("limit", args.limit, 20);
