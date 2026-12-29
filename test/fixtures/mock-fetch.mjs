@@ -52,6 +52,9 @@ globalThis.fetch = async (url) => {
     body = [pair];
   } else if (target.includes("/trades")) {
     tradeCalls++;
+    if (process.env.MOCK_REFRESH_FAILURE === "true" && tradeCalls === 2) {
+      throw Object.assign(new Error("fixture refresh failure"), { fatal: true });
+    }
     // After the first call, return nothing new unless the test asks otherwise.
     const secondCallEmpty = process.env.MOCK_WATCH !== "true";
     body = secondCallEmpty && tradeCalls > 1 ? { data: [] } : tradesResponse;
@@ -66,3 +69,11 @@ globalThis.fetch = async (url) => {
     headers: { get: () => null },
   };
 };
+
+// Force a color-capable terminal and accelerate the watch delay for this regression.
+if (process.env.MOCK_REFRESH_FAILURE === "true") {
+  delete process.env.NO_COLOR;
+  Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, ms === 20000 ? 1 : ms, ...args);
+}
