@@ -132,7 +132,8 @@ main(async () => {
       const fresh = (await loadTrades(pools, minUsd, mint)).filter((t) => (!sideFilter || t.side === sideFilter) && !seen.has(t.id)).reverse();
       for (const t of fresh) { seen.add(t.id); console.log(args.json ? JSON.stringify(t) : line(t)); }
     } catch (err) {
-      if (!args.json) console.error(c.dim(`[refresh failed] ${err.message}`));
+      const message = `[refresh failed] ${err.message}`;
+      console.error(args.json ? message : c.dim(message));
     }
   }
 });
