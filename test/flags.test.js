@@ -82,3 +82,11 @@ test("unknown flags fail fast and name the bad flag", () => {
     assert.match(stderr, new RegExp(`unknown option ${flag} \\(see --help\\)`), flag);
   }
 });
+
+test("rejects passing both a token mint and --trending", () => {
+  for (const args of [[MINT, "--trending"], ["--trending", MINT]]) {
+    const { status, stderr } = run(args, {}, 3000);
+    assert.equal(status, 1, `${args.join(" ")} should exit 1`);
+    assert.match(stderr, /either a token mint or --trending/i, args.join(" "));
+  }
+});
